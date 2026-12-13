@@ -1,4 +1,6 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const apiHost = import.meta.env.VITE_API_HOST;
+const API_URL = import.meta.env.VITE_API_URL
+  || (apiHost ? `https://${apiHost}/api` : "http://localhost:5000/api");
 
 export function getToken() {
   return localStorage.getItem("paceiq_token");
