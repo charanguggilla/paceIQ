@@ -14,8 +14,17 @@ import { notFound, errorHandler } from "./src/middleware/errorMiddleware.js";
 const app = express();
 
 app.use(helmet());
+const allowedOrigins = new Set([
+  "http://localhost:5173",
+  ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL] : []),
+  ...(process.env.CLIENT_HOST ? [`https://${process.env.CLIENT_HOST}`] : [])
+]);
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || "http://localhost:5173"
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    return callback(new Error("Origin not allowed by CORS"));
+  }
 }));
 app.use(express.json({ limit: "100kb" }));
 
