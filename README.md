@@ -1,125 +1,160 @@
-# PaceIQ – Cricket Performance & Fast Bowling Tracker
+# PaceIQ — Cricket Performance & Fast-Bowling Tracker
 
-PaceIQ is a MERN-stack application for fast bowlers to record bowling sessions, monitor workload, and review performance metrics.
+PaceIQ is a full-stack cricket performance tracker built for fast bowlers. It helps players record bowling workloads, review spell-level performance, and reflect on training intensity and fatigue in one focused dashboard.
 
-## Features
+The project is designed as an internship-ready MERN application, demonstrating authenticated user workflows, protected REST APIs, MongoDB persistence, CRUD operations, and data visualisation.
 
-- Player registration and login using JWT authentication and bcrypt password hashing.
-- Private, user-owned bowling session records.
-- Create, list, edit and delete bowling sessions.
-- Bowling metrics: legal balls, overs notation, economy rate, bowling average and strike rate.
-- Dashboard summaries and recent-session history.
-- Basic workload and fatigue records.
-- Input validation and centralized API error handling.
+## Project at a glance
+
+- **Frontend:** React 18, Vite, Recharts, Lucide React
+- **Backend:** Node.js, Express
+- **Database:** MongoDB with Mongoose
+- **Authentication:** JWT and bcryptjs password hashing
+- **Repository:** [charanguggilla/paceIQ](https://github.com/charanguggilla/paceIQ)
+
+## Core features
+
+- Player registration and login with hashed passwords and JWT authentication.
+- Private bowling-session records associated with the signed-in player.
+- Create, view, edit, and delete bowling sessions.
+- Workload tracking using completed overs and additional legal balls.
+- Performance summaries including wickets, economy rate, and bowling average.
+- Recent-session trend visualisation.
+- Session intensity, fatigue rating, and notes.
+- Request validation, centralised API error handling, Helmet security headers, and rate limiting on authentication routes.
 - Responsive React interface.
 
-## Technology
+## Screenshots
 
-- MongoDB + Mongoose
-- Express.js + Node.js
-- React + Vite
-- JWT + bcryptjs
-- Recharts
-- CSS
+Screenshots of the actual running application will be added here after the deployed frontend and authenticated dashboard have been verified. No mock or fabricated screenshots are used.
 
-## Requirements
+Suggested captures:
+1. `docs/screenshots/login.png` — login screen.
+2. `docs/screenshots/dashboard.png` — authenticated bowling overview with sample sessions.
+3. `docs/screenshots/log-session.png` — bowling-session entry form.
 
-- Node.js 20 or newer recommended
+## Architecture
+
+```text
+React + Vite frontend
+       |
+       | HTTPS / JSON + JWT
+       v
+Express REST API
+       |
+       | Mongoose
+       v
+MongoDB Atlas
+```
+
+## Local development
+
+### Requirements
+
+- Node.js 20 or newer
 - npm
 - MongoDB Atlas account or local MongoDB
 - Git
 
-## Setup
+### 1. Clone the repository
 
-1. Clone this repository.
-2. Install dependencies:
+```bash
+git clone https://github.com/charanguggilla/paceIQ.git
+cd paceIQ
+```
 
-   ```bash
-   npm install
-   npm install --prefix server
-   npm install --prefix client
-   ```
+### 2. Install dependencies
 
-3. Create `server/.env` by copying `server/.env.example`.
-4. Set a MongoDB connection string and a long random JWT secret in `server/.env`.
-5. Start both applications from the project root:
+From the project root:
 
-   ```bash
-   npm run dev
-   ```
+```bash
+npm install
+npm install --prefix server
+npm install --prefix client
+```
 
-6. Open the Vite URL shown in the terminal, usually `http://localhost:5173`.
+### 3. Configure the backend
 
-Backend runs on `http://localhost:5000`.
+Copy `server/.env.example` to `server/.env` and set:
 
-## Environment variables
+- `MONGO_URI` — MongoDB connection string.
+- `JWT_SECRET` — long, unique random secret.
+- `PORT` — optional; defaults to `5000`.
+- `CLIENT_URL` — frontend origin; defaults to `http://localhost:5173`.
 
-See `server/.env.example`. Never commit real credentials or `.env` files.
+Never commit `server/.env` or share its values publicly.
+
+### 4. Start the application
+
+From the project root:
+
+```bash
+npm run dev
+```
+
+Open the Vite URL shown in the terminal (normally [http://localhost:5173](http://localhost:5173)). The API normally runs at [http://localhost:5000](http://localhost:5000).
 
 ## API overview
 
-All session endpoints require `Authorization: Bearer <token>`.
+Base path: `/api`
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/health` | API health |
-| POST | `/api/auth/register` | Register |
-| POST | `/api/auth/login` | Login |
-| GET | `/api/auth/me` | Current user |
-| GET | `/api/sessions` | List own sessions |
-| POST | `/api/sessions` | Create session |
-| GET | `/api/sessions/:id` | Get own session |
-| PUT | `/api/sessions/:id` | Update own session |
-| DELETE | `/api/sessions/:id` | Delete own session |
-| GET | `/api/analytics/summary` | Own performance summary |
+| Method | Endpoint | Authentication | Description |
+|---|---|---|---|
+| GET | `/health` | No | API health check |
+| POST | `/auth/register` | No | Create player account |
+| POST | `/auth/login` | No | Sign in |
+| GET | `/auth/me` | Bearer token | Current player |
+| GET | `/sessions` | Bearer token | List own sessions |
+| POST | `/sessions` | Bearer token | Create a session |
+| GET | `/sessions/:id` | Bearer token | Get own session |
+| PUT | `/sessions/:id` | Bearer token | Update own session |
+| DELETE | `/sessions/:id` | Bearer token | Delete own session |
+| GET | `/analytics/summary` | Bearer token | Own performance summary |
 
-## Cricket calculation notes
+## Cricket calculation notes and current scope
 
-This MVP treats `oversCompleted` as completed six-ball overs and `ballsInOver` as additional legal balls from 0 to 5. It calculates legal balls as:
+The current MVP represents an over as completed six-ball overs plus 0–5 additional legal balls:
 
-`oversCompleted * 6 + ballsInOver`
+`legalBalls = oversCompleted × 6 + ballsInOver`
 
-Economy is runs conceded divided by legal overs. Bowling average is runs conceded divided by wickets. Bowling strike rate is legal balls divided by wickets.
+Economy is runs conceded per six legal balls. Bowling average is runs conceded per wicket. Bowling strike rate is legal balls per wicket.
 
-**Known limitation:** This first version records runs conceded and legal-ball counts as session-level totals. It does not yet model wides, no-balls, byes, leg-byes, penalty runs, or dismissals not credited to the bowler individually. For official scorecard accuracy, add ball-by-ball delivery records and distinguish bowler-conceded runs from team extras.
+**Current limitation:** session-level totals do not yet distinguish wides, no-balls, byes, leg-byes, penalty runs, or dismissals not credited to the bowler. Ball-by-ball scoring and official scorecard reconciliation are future improvements.
 
-## Testing checklist
+## Verification status
 
-- Register a new account and log in.
-- Confirm unauthenticated session requests return 401.
-- Create a valid bowling session.
-- Confirm the session appears in the dashboard and MongoDB.
-- Try invalid values (negative runs, more than five additional balls, invalid intensity).
-- Edit a session and verify the updated values.
-- Delete a session and verify it disappears.
-- Log in as a second user and confirm the first user's sessions are not visible.
-- Check the browser at desktop and mobile widths.
+The repository includes a manual test checklist, but a checklist is not evidence that tests have passed. Update this section only after completing the checks against the deployed application.
 
-## Code0 development record
+- [ ] Register a new test account.
+- [ ] Log in with the registered account.
+- [ ] Confirm invalid credentials are rejected.
+- [ ] Create a bowling session and confirm it appears after refresh.
+- [ ] Confirm the new user and session records are persisted in MongoDB Atlas.
+- [ ] Confirm a second account cannot read the first account's sessions.
+- [ ] Edit and delete a session.
+- [ ] Verify the public frontend and API health endpoint.
 
-Document only activities actually performed with Code0. Suggested activities:
+## Deployment
 
-1. Ask Code0 to explain the React → Express → MongoDB request flow; independently trace the files.
-2. Ask Code0 to review Mongoose validation; verify invalid requests with API tests.
-3. Ask Code0 to review cricket calculations; manually verify sample figures.
-4. Ask Code0 to review responsive UI and loading/error states; test in the browser.
-5. Ask Code0 to help debug a reproduced issue; record the bug, fix and retest.
+The application is intended to be deployed as two services:
 
-For each activity, record the actual prompt, Code0 output, changes accepted/rejected, independent verification and outcome. Do not claim a task was completed by Code0 unless it was.
+- **Backend:** Node.js/Express web service.
+- **Frontend:** static React/Vite site.
 
-## Security and deployment notes
+Production configuration requires `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, and frontend build variable `VITE_API_URL`. Set secrets in the hosting provider's environment settings, not in GitHub.
 
-- Use a strong, unique `JWT_SECRET`.
-- Configure MongoDB network access narrowly for production.
-- Set `CLIENT_URL` to the deployed frontend origin.
-- Use HTTPS in production.
-- Add rate limiting, security headers, refresh-token strategy and automated tests before production use.
-- This is an internship assessment MVP, not a medical or injury-prediction product.
+## Security notes
+
+- Passwords are hashed with bcryptjs.
+- Protected session routes scope database queries to the authenticated user.
+- JWT secrets and database credentials must remain outside source control.
+- Production should use HTTPS and a narrowly configured MongoDB Atlas network access policy.
+- This is a training and performance-recording MVP, not a medical diagnostic or injury-prediction product.
 
 ## Future improvements
 
-- Ball-by-ball scoring and extras.
-- Bowling pitch map with delivery location and line/length labels.
-- Coach/team roles and player assignment.
-- CSV export and match-linked bowling spells.
-- Automated backend and frontend tests.
+- Ball-by-ball delivery capture, extras, and scorecard-accurate calculations.
+- Pitch map with delivery line and length.
+- Coach/team accounts and player assignment.
+- CSV export and match-linked spells.
+- Automated backend and frontend test suites.
